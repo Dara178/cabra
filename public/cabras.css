@@ -1,0 +1,264 @@
+/*==================================================================
+  1. RESET Y ESTILOS BASE
+==================================================================*/
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: url('cabras.gif') center center / cover no-repeat;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/*==================================================================
+  2. CONTENEDOR PRINCIPAL
+==================================================================*/
+.contenedor {
+    max-width: 1100px;
+    width: 100%;
+    background: rgba(20, 10, 10, 0.459);
+    border-radius: 30px;
+    box-shadow: 0 20px 60px rgba(255, 0, 0, 0.15);
+    overflow: hidden;
+    border: 1px solid rgba(255, 50, 50, 0.1);
+    padding: 0 0 20px 0;
+}
+
+/*==================================================================
+  3. BANNER
+==================================================================*/
+.banner {
+    background: linear-gradient(135deg, #1a000019, #6b000021, #cc0000);
+    padding: 50px 20px;
+    text-align: center;
+    border-bottom: 4px solid #ff4400;
+    box-shadow: 0 5px 40px rgba(255, 0, 0, 0.2);
+}
+
+.banner-contenido h1 {
+    color: white;
+    font-size: 3.5rem;
+    text-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+    margin-bottom: 10px;
+}
+
+.banner-contenido p {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+}
+
+/*==================================================================
+  4. TÍTULO
+==================================================================*/
+.titulo {
+    text-align: center;
+    padding: 30px 20px 15px;
+}
+
+.titulo h2 {
+    color: #ff4444;
+    font-size: 2rem;
+    border-bottom: 2px solid #ff4444;
+    display: inline-block;
+    padding-bottom: 10px;
+}
+
+.titulo p {
+    color: #ff8888;
+    font-size: 1.1rem;
+    margin-top: 10px;
+}
+
+/*==================================================================
+  5. GALERÍA - 5 IMÁGENES EN FILA HORIZONTAL (FUNCIONA)
+==================================================================*/
+.galeria {
+    display: flex;              /* ← LAS PONE EN FILA */
+    flex-direction: row;        /* ← HORIZONTAL */
+    flex-wrap: nowrap;          /* ← NO SE BAJAN */
+    gap: 25px;                 /* ← ESPACIO ENTRE IMÁGENES */
+    justify-content: center;    /* ← CENTRADAS */
+    align-items: flex-start;    /* ← ALINEADAS ARRIBA */
+    padding: 30px 20px;
+    overflow-x: auto;           /* ← SCROLL SI NO ENTRAN */
+}
+
+/* CADA ITEM */
+.item {
+    display: flex;              /* ← IMPORTANTE */
+    flex-direction: column;     /* ← TEXTO DEBAJO */
+    align-items: center;
+    flex: 0 0 auto;            /* ← NO SE ENCOGEN */
+    width: 160px;              /* ← TAMAÑO FIJO */
+    position: relative;
+    transition: all 0.4s ease;
+}
+
+/* IMÁGENES */
+.item img {
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 15px;
+    border: 3px solid #555;
+    transition: all 0.4s ease;
+    cursor: pointer;
+    display: block;            /* ← IMPORTANTE */
+}
+
+/* TEXTO DEBAJO (biñeta) */
+.texto-bajo {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease, opacity 0.5s ease, padding 0.3s ease;
+    opacity: 0;
+    background: rgba(0, 0, 0, 0.85);
+    color: white;
+    padding: 0 10px;
+    border-radius: 8px;
+    margin-top: 0;
+    font-size: 0.8rem;
+    text-align: center;
+    width: 100%;
+    border: 1px solid #ff4444;
+}
+
+/* AL PASAR MOUSE - TEXTO SE DESPLIEGA */
+.item:hover .texto-bajo {
+    max-height: 120px;
+    opacity: 1;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+/* AURA ROJA CIRCULAR */
+.item::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: radial-gradient(circle, rgba(255, 0, 0, 0.8), rgba(255, 0, 0, 0) 70%);
+    transition: transform 0.5s ease, opacity 0.5s ease;
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* ACTIVAR AURA */
+.item:hover::before {
+    transform: translate(-50%, -50%) scale(2);
+    opacity: 1;
+}
+
+/* IMAGEN SELECCIONADA - BRILLA */
+.item:hover img {
+    border-color: #ff0000;
+    box-shadow: 0 0 30px rgba(255, 0, 0, 0.8), 0 0 60px rgba(255, 0, 0, 0.4);
+    transform: scale(1.08);
+    filter: brightness(1.4) saturate(1.6);
+}
+
+/* OSCURECER LAS DEMÁS */
+.galeria:has(.item:hover) .item:not(:hover) {
+    opacity: 0.2;
+    filter: brightness(0.2) grayscale(0.9);
+}
+
+.galeria:has(.item:hover) .item:not(:hover) img {
+    transform: scale(0.92);
+}
+
+/*==================================================================
+  6. FOOTER
+==================================================================*/
+.footer-simple {
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid rgba(255, 50, 50, 0.15);
+    margin-top: 10px;
+}
+
+.footer-simple p {
+    color: #ff6666;
+    font-size: 1rem;
+    letter-spacing: 2px;
+}
+
+/*==================================================================
+  7. RESPONSIVE
+==================================================================*/
+@media (max-width: 900px) {
+    .galeria {
+        gap: 15px;
+        padding: 20px 15px;
+    }
+    
+    .item {
+        width: 130px;
+    }
+    
+    .item img {
+        width: 130px;
+        height: 130px;
+    }
+    
+    .item::before {
+        width: 130px;
+        height: 130px;
+    }
+}
+
+@media (max-width: 700px) {
+    .galeria {
+        gap: 12px;
+        padding: 15px 10px;
+        justify-content: flex-start;  /* ← Para que se vea scroll */
+    }
+    
+    .item {
+        width: 110px;
+    }
+    
+    .item img {
+        width: 110px;
+        height: 110px;
+    }
+    
+    .item::before {
+        width: 110px;
+        height: 110px;
+    }
+    
+    .texto-bajo {
+        font-size: 0.7rem;
+    }
+}
+
+@media (max-width: 500px) {
+    .item {
+        width: 90px;
+    }
+    
+    .item img {
+        width: 90px;
+        height: 90px;
+    }
+    
+    .item::before {
+        width: 90px;
+        height: 90px;
+    }
+}

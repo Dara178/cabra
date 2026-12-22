@@ -1,0 +1,1275 @@
+/*==================================================================
+  1. VARIABLES Y RESET BASE
+==================================================================*/
+body {
+    margin: 0;
+    overflow-x: hidden;
+    font-family: 'Metal Mania', cursive;
+}
+
+/*==================================================================
+  MEDIDOR DE BATALLA
+==================================================================*/
+.medidor-batalla {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 50px auto 0;
+    max-width: 700px;
+    padding: 0 20px;
+}
+
+.lado-cabra, .lado-obeja {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 90px;
+}
+
+.numero {
+    font-size: 2.5rem;
+    font-weight: bold;
+    text-shadow: 0 0 15px currentColor;
+}
+
+.lado-cabra .numero { color: #ff3333; }
+.lado-obeja .numero { color: #3399ff; }
+
+.etiqueta {
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    color: #ffffffaa;
+}
+
+.barra-contenedor {
+    flex: 1;
+    position: relative;
+    height: 22px;
+    background: #000000aa;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    box-shadow: inset 0 0 10px rgba(0,0,0,.6), 0 0 20px rgba(255,255,255,.1);
+}
+
+.barra-cabra {
+    background: linear-gradient(90deg, #ff0000, #ff5555);
+    box-shadow: 0 0 20px rgba(255,0,0,.8);
+    width: 50%; /* JS actualiza esto */
+    transition: width 1s cubic-bezier(.25,1,.5,1);
+}
+
+.barra-obeja {
+    background: linear-gradient(90deg, #5588ff, #0066ff);
+    box-shadow: 0 0 20px rgba(0,100,255,.8);
+    width: 50%; /* JS actualiza esto */
+    transition: width 1s cubic-bezier(.25,1,.5,1);
+}
+
+.vs-central {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.8rem;
+    color: white;
+    text-shadow: 0 0 6px black;
+    pointer-events: none;
+}
+/*==================================================================
+  2. LAYOUT GENERAL
+==================================================================*/
+.container {
+    margin: 0;
+    padding: 0;
+    background-color: #f8f9fa;
+    text-align: center;
+    font-family: 'Metal Mania', cursive;
+}
+
+.layout-container {
+    display: flex;
+    justify-content: space-between;
+    min-height: 75vh;
+    transition: all .8s ease;
+    text-align: center;
+    font-size: 3.2rem;
+}
+/* Degradado más vibrante */
+.sub {
+    background: linear-gradient(90deg, #ff0000, #ff4500, #1e90ff, #0066ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Degradado con más contraste */
+.sub {
+    background: linear-gradient(90deg, #ff0000, #8b00ff, #1e90ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Degradado con animación (se mueve) */
+.sub {
+    background: linear-gradient(90deg, #ff0000, #1e90ff, #ff0000);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: mover-degradado 3s linear infinite;
+}
+
+@keyframes mover-degradado {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+}
+
+
+
+/* ===== IMÁGENES PEGADAS A LAS PAREDES ===== */
+.cabrita, .obejita {
+    position: fixed;
+    width: 380px;
+    height: auto;
+    max-height: 230px;
+    object-fit: contain;
+    z-index: 9999;
+    pointer-events: none; /* 🔥 Para que no bloqueen clics */
+}
+
+/* CABRA - Pared izquierda */
+.cabrita {
+    left: 0px;
+    top: 50%;
+    transform: translateY(-50%);
+    filter: drop-shadow(0 0 30px rgba(255, 187, 187, 0.5));
+    animation: flotarCabra 3s ease-in-out infinite;
+}
+
+/* OBEJA - Pared derecha */
+.obejita {
+    right: 0px;
+    top: 50%;
+    transform: translateY(-50%);
+    filter: drop-shadow(0 0 30px rgba(201, 188, 255, 0.5));
+    animation: flotarObeja 3s ease-in-out infinite;
+}
+
+/* ===== ANIMACIONES ===== */
+@keyframes flotarCabra {
+    0%, 100% { transform: translateY(-50%) rotate(-3deg); }
+    50% { transform: translateY(-55%) rotate(3deg); }
+}
+
+@keyframes flotarObeja {
+    0%, 100% { transform: translateY(-50%) rotate(3deg); }
+    50% { transform: translateY(-45%) rotate(-3deg); }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .cabrita, .obejita {
+        width: 250px;
+        max-height: 90px;
+    }
+}
+
+@media (max-width: 480px) {
+    .cabrita, .obejita {
+        width: 150px;
+        max-height: 55px;
+    }
+}
+
+
+/*==================================================================
+  3. BANNER SUPERIOR
+==================================================================*/
+.banner-titulo {
+    background-color: #fe0000;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 5px 25px rgba(254, 0, 0, 0.4);
+    border-bottom: 4px solid #d00000;
+    transition: all .8s ease;
+}
+
+.sub {
+    flex: 1;
+    text-align: center;
+    padding: 40px 30px;
+    font-size: 70px;
+    font-weight: bold;
+    border-radius: 10px;
+    position: relative;
+    display: inline-block;
+    transition: all .8s ease;
+}
+
+/* El texto sin degradado, con colores específicos */
+.sub .cabra-texto {
+    color: #ff0000; /* ROJO */
+}
+
+.sub .oveja-texto {
+    color: #1e90ff; /* AZUL */
+}
+
+.sub .vs-texto {
+    color: #00000065; /* BLANCO para el "VS" */
+    text-shadow: 0 0 20px rgba(97, 81, 81, 0.29);
+}
+
+/* Óvalo difuminado detrás */
+.sub::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    height: 70%;
+    background: rgba(0, 0, 0, 0.212);
+    border-radius: 50%;
+    filter: blur(20px);
+    -webkit-filter: blur(20px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.banner-titulo{
+    background: linear-gradient(
+        90deg,
+        #ff0000 0%,
+        #ff0000 40%,
+        #8a2be2 50%,
+        #0066ff 60%,
+        #0066ff 100%
+    );
+
+    background-size: 250% 100%;
+    animation: batalla-colores 3s ease-in-out infinite alternate;
+}
+
+.banner-titulo{
+    background:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.35), transparent 18%),
+        linear-gradient(
+            90deg,
+            #670000 0%,
+            #850000 40%,
+            #48008b 50%,
+            #003687 60%,
+            #003686 100%
+        );
+
+    background-size:250% 100%, 250% 100%;
+    animation:batalla-colores 3s ease-in-out infinite alternate;
+}
+
+
+
+
+/*==================================================================
+  4. IMÁGENES (CABRA / OVEJA)
+==================================================================*/
+
+.contenedor-img {
+    display: flex;
+    justify-content: center;
+    gap: 120px; /* Aumentado de 50px a 120px para más separación */
+    margin-top: 60px; /* Aumentado de 40px */
+    transition: all .8s ease;
+}
+
+.cabra {
+    width: 260px; /* Aumentado de 180px */
+    height: 370px; /* Aumentado de 290px */
+    border: 4px solid #fe0000; /* Borde más grueso */
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(254, 0, 0, 0.4); /* Sombra más grande */
+    transition: all .8s ease;
+    border-radius: 10%;
+}
+
+.obeja {
+    width: 260px; /* Aumentado de 180px */
+    height: 370px; /* Aumentado de 290px */
+    border: 4px solid #2f00fe; /* Borde más grueso */
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0, 144, 254, 0.4); /* Sombra más grande */
+    transition: all .8s ease;
+    border-radius: 10%;
+}
+
+/* Ajuste del hover para imágenes más grandes */
+.cabra:hover,
+.obeja:hover {
+    transform:
+        translateY(-30px)
+        rotateY(15deg)
+        scale(1.5); /* Reducido de 2.08 para que no se salga */
+
+    filter:
+        drop-shadow(0 40px 40px rgb(250, 250, 250))
+        brightness(2.2);
+}
+
+.cabra img, .obeja img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cabra,
+.obeja{
+    animation: flotar 4s ease-in-out infinite;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.cabra,
+.obeja{
+    filter:drop-shadow(0 20px 18px rgba(0,0,0,.45));
+}
+
+
+.cabra:hover{
+
+    transform:
+        translateY(-25px)
+        rotateY(12deg)
+        scale(90);
+
+    filter:
+        drop-shadow(0 35px 30px rgb(255, 0, 0))
+        brightness(2.2);
+
+    
+}
+
+
+.obeja:hover{
+
+    transform:
+        translateY(-25px)
+        rotateY(12deg)
+        scale(90);
+
+    filter:
+        drop-shadow(0 35px 30px rgb(111, 0, 255))
+        brightness(2.2);
+
+    
+}
+
+
+
+/*==================================================================
+  AURA SIN CONTROL AL PASAR MOUSE SOBRE LAS IMÁGENES
+==================================================================*/
+.aura-cabra, .aura-obeja {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 300vmax;
+    height: 300vmax;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity .35s ease;
+}
+
+.aura-cabra {
+    background: radial-gradient(
+        circle,
+        rgba(255, 0, 0, .55) 0%,
+        rgba(255, 0, 0, .28) 12%,
+        rgba(255, 0, 0, .10) 25%,
+        transparent 45%
+    );
+}
+
+.aura-obeja {
+    background: radial-gradient(
+        circle,
+        rgba(30, 144, 255, .55) 0%,
+        rgba(30, 144, 255, .28) 12%,
+        rgba(30, 144, 255, .10) 25%,
+        transparent 45%
+    );
+}
+
+/* Se activan cuando el mouse está sobre la imagen correspondiente */
+body:has(.cabra:hover) .aura-cabra {
+    opacity: 1;
+    animation: aura-descontrolada 1.1s ease-in-out infinite;
+}
+
+body:has(.obeja:hover) .aura-obeja {
+    opacity: 1;
+    animation: aura-descontrolada 1.3s ease-in-out infinite;
+}
+
+/* Movimiento errático: escala, rotación y posición se descontrolan */
+@keyframes aura-descontrolada {
+    0%   { transform: translate(-50%, -50%) scale(.85) rotate(0deg);    filter: brightness(1)   saturate(1); }
+    12%  { transform: translate(-54%, -46%) scale(1.05) rotate(6deg);   filter: brightness(1.4) saturate(1.6); }
+    25%  { transform: translate(-47%, -53%) scale(.92) rotate(-8deg);   filter: brightness(.9)  saturate(1.2); }
+    38%  { transform: translate(-52%, -48%) scale(1.15) rotate(4deg);   filter: brightness(1.6) saturate(1.8); }
+    50%  { transform: translate(-48%, -51%) scale(.95) rotate(-5deg);   filter: brightness(1)   saturate(1); }
+    62%  { transform: translate(-53%, -47%) scale(1.08) rotate(7deg);   filter: brightness(1.5) saturate(1.7); }
+    75%  { transform: translate(-46%, -52%) scale(.88) rotate(-3deg);   filter: brightness(.85) saturate(1.1); }
+    88%  { transform: translate(-51%, -49%) scale(1.1) rotate(5deg);    filter: brightness(1.3) saturate(1.5); }
+    100% { transform: translate(-50%, -50%) scale(.85) rotate(0deg);    filter: brightness(1)   saturate(1); }
+}
+
+
+
+/*==================================================================
+  5. BOTONES — ESTILO BASE
+==================================================================*/
+.btn-burbuja {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1 1;
+    transform-origin: center;
+}
+.botones {
+    margin-top: 60px; /* Aumentado de 40px */
+    display: flex;
+    justify-content: center;
+    gap: 80px; /* Aumentado de 40px para más separación */
+}
+
+.cabras, .obejas {
+    display: inline-block;
+    text-decoration: none;
+    font-size: 28px; /* Aumentado de 20px */
+    padding: 20px 50px; /* Aumentado de 15px 30px */
+    border-radius: 12px; /* Bordes más redondeados */
+    cursor: pointer;
+    color: white;
+    transition: all .8s ease;
+    font-weight: bold; /* Texto más grueso */
+    letter-spacing: 2px; /* Espaciado entre letras */
+}
+
+.cabras { background-color: #dc3434; }
+.obejas { background-color: #5b59b6; }
+
+.cabras { background-color: #dc3434; }
+.obejas { background-color: #5b59b6; }
+
+/* Botón con efecto "burbuja" (brillo + posicionamiento para el shine) */
+.btn-burbuja {
+    position: relative;
+    overflow: hidden;
+    transition: all .8s ease;
+}
+
+.btn-burbuja::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent);
+    transform: skewX(-25deg);
+}
+
+
+/* Cuando el mouse está sobre el botón CABRA */
+body:has(.cabras:hover) .cabra {
+    filter: brightness(0.3) saturate(0.5) grayscale(0.5);
+    transform: scale(1.05);
+    transition: all .5s ease;
+}
+
+/* Cuando el mouse está sobre el botón OVEJA */
+body:has(.obejas:hover) .obeja {
+    filter: brightness(0.3) saturate(0.5) grayscale(0.5);
+    transform: scale(1.05);
+    transition: all .5s ease;
+}
+
+/* La imagen que NO está siendo hovereada se oscurece más */
+body:has(.cabras:hover) .obeja {
+    filter: brightness(0.15) saturate(0.2) grayscale(0.8);
+    opacity: 0.5;
+    transition: all .5s ease;
+}
+
+body:has(.obejas:hover) .cabra {
+    filter: brightness(0.15) saturate(0.2) grayscale(0.8);
+    opacity: 0.16;
+    transition: all .5s ease;
+}
+
+
+/*==================================================================
+  5. BOTONES — ESTILO BASE
+==================================================================*/
+.botones {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  align-items: center;
+}
+
+.btn-burbuja {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 45px;
+  font-size: 20px;
+  font-weight: bold;
+  text-transform: uppercase;
+  text-decoration: none;
+  letter-spacing: 3px;
+  border-radius: 50px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  display: inline-block;
+}
+
+/* ===== BRILLO GENÉRICO ===== */
+.btn-burbuja::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    rgba(255, 255, 255, 0.7),
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  transform: skewX(-30deg);
+  transition: left 0.6s ease;
+  z-index: -1;
+}
+
+.btn-burbuja::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -200%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transform: skewX(-30deg);
+  transition: left 0.8s ease;
+  transition-delay: 0.1s;
+  z-index: -1;
+}
+
+.btn-burbuja:hover::before {
+  left: 150%;
+}
+
+.btn-burbuja:hover::after {
+  left: 200%;
+}
+
+/* ===== BOTÓN CABRAS ===== */
+.btn-burbuja.cabras {
+  background: #1a1a2e;
+  color: #ff6b6b;
+  border: 2px solid #ff6b6b;
+}
+
+.btn-burbuja.cabras:hover {
+  background: rgba(255, 107, 107, 0.15);
+  box-shadow: 
+    0 0 30px rgba(255, 107, 107, 0.3),
+    0 0 60px rgba(255, 107, 107, 0.3);
+}
+
+/* ===== BOTÓN OBEJAS ===== */
+.btn-burbuja.obejas {
+  background: #1a2e1a;
+  color: #976bff;
+  border: 2px solid #706bff;
+}
+
+.btn-burbuja.obejas:hover {
+  background: rgba(161, 107, 255, 0.15);
+  box-shadow: 
+    0 0 30px rgba(139, 107, 255, 0.3),
+    0 0 60px rgba(127, 107, 255, 0.3);
+}
+/*==================================================================
+  6. FONDO DE PANTALLA (imagen fija + capa de viñeta)
+==================================================================*/
+/* Capa de la imagen de fondo, fija y detrás de todo */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: url('batalla.gif') center center / cover no-repeat;
+    z-index: -2;
+    transition: transform .8s ease, filter .8s ease;
+}
+
+/* Viñeta oscura por defecto, se vuelve rojiza cuando algo se activa */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 15;
+    background: radial-gradient(
+        ellipse at center,
+        transparent 30%,
+        rgba(0,0,0,.20) 55%,
+        rgba(0,0,0,.60) 75%,
+        rgba(0,0,0,.95) 100%
+    );
+    opacity: 0;
+    transition: background .5s ease, opacity .5s ease;
+}
+/*==================================================================
+  7. EFECTO TERREMOTO — activado por clase (JS: body.terremoto-activo)
+==================================================================*/
+body.terremoto-activo::before {
+    background: radial-gradient(
+        ellipse at center,
+        rgba(30, 144, 255, .15) 30%,    /* Cambiado de rojo a azul */
+        rgba(30, 144, 255, .45) 55%,     /* Cambiado de rojo a azul */
+        rgba(0, 0, 139, .75) 75%,        /* Azul oscuro */
+        rgba(0, 0, 0, .95) 100%
+    );
+    opacity: 1;
+}
+
+/*==================================================================
+  8. EFECTO "TODO TIEMBLA" AL TOCAR UN BOTÓN (hover, sin JS)
+     -> todo el fondo tiembla y se pone del color del botón
+==================================================================*/
+
+/* Cuando el mouse está sobre el botón ROJO (cabras) */
+body:has(.cabras.btn-burbuja:hover)::before {
+    background: radial-gradient(
+        ellipse at center,
+        rgba(255,0,0,.20) 30%,
+        rgba(200,0,0,.50) 55%,
+        rgba(100,0,0,.80) 75%,
+        rgba(0,0,0,.95) 100%
+    );
+    opacity: 1;
+}
+
+body:has(.cabras.btn-burbuja:hover)::after {
+    animation: temblor-fondo .07s infinite;
+    transform: scale(1.06);
+    filter: brightness(.5) saturate(240%) hue-rotate(-10deg);
+}
+
+body:has(.cabras.btn-burbuja:hover) .banner-titulo,
+body:has(.cabras.btn-burbuja:hover) .layout-container,
+body:has(.cabras.btn-burbuja:hover) .contenedor-img,
+body:has(.cabras.btn-burbuja:hover) .sub {
+    animation: temblor .07s infinite;
+    filter: saturate(200%) contrast(110%);
+}
+
+/* Cuando el mouse está sobre el botón AZUL (obejas) */
+body:has(.obejas.btn-burbuja:hover)::before {
+    background: radial-gradient(
+        ellipse at center,
+        rgba(30, 144, 255, .20) 30%,    /* Azul brillante */
+        rgba(30, 144, 255, .50) 55%,     /* Azul medio */
+        rgba(0, 0, 139, .80) 75%,        /* Azul oscuro */
+        rgba(0, 0, 0, .95) 100%
+    );
+    opacity: 1;
+}
+
+body:has(.obejas.btn-burbuja:hover)::after {
+    animation: temblor-fondo .07s infinite;
+    transform: scale(1.06);
+    filter: brightness(.5) saturate(240%) hue-rotate(180deg); /* Cambiado para tonos azules */
+}
+
+body:has(.obejas.btn-burbuja:hover) .banner-titulo,
+body:has(.obejas.btn-burbuja:hover) .layout-container,
+body:has(.obejas.btn-burbuja:hover) .contenedor-img,
+body:has(.obejas.btn-burbuja:hover) .sub {
+    animation: temblor .07s infinite;
+    filter: saturate(200%) contrast(110%);
+}
+
+/* Los botones que NO están siendo tocados pierden protagonismo */
+body:has(.cabras.btn-burbuja:hover) .btn-burbuja:not(:hover),
+body:has(.obejas.btn-burbuja:hover) .btn-burbuja:not(:hover) {
+    filter: brightness(.5) saturate(.4) grayscale(60%);
+    opacity: .5;
+}
+
+/*==================================================================
+  9. BOTÓN "SELECCIONADO" (el que se está tocando)
+==================================================================*/
+
+/* Botón ROJO (cabras) */
+.cabras.btn-burbuja:hover {
+    transform: scale(1.35);
+    z-index: 20;
+    background-color: #000 !important;
+    color: #ff1e1e !important;
+    animation: golpe .6s forwards;
+    box-shadow:
+        0 0 20px rgba(255,0,0,.7),
+        0 0 60px rgba(255,0,0,.5),
+        0 0 120px rgba(255,0,0,.3);
+}
+
+.cabras.btn-burbuja:hover::before {
+    animation: brillo .8s;
+}
+
+/* Botón AZUL (obejas) */
+.obejas.btn-burbuja:hover {
+    transform: scale(1.35);
+    z-index: 20;
+    background-color: #000 !important;
+    color: #1e90ff !important;  /* Azul brillante */
+    animation: golpe .6s forwards;
+    box-shadow:
+        0 0 20px rgba(30, 144, 255, .7),
+        0 0 60px rgba(30, 144, 255, .5),
+        0 0 120px rgba(30, 144, 255, .3);
+}
+
+.obejas.btn-burbuja:hover::before {
+    animation: brillo .8s;
+}
+
+
+/*==================================================================
+  8.5 EFECTO EN EL BANNER AL HOVER SOBRE BOTONES
+==================================================================*/
+
+/* Cuando el mouse está sobre el botón CABRA (rojo) */
+body:has(.cabras:hover) .banner-titulo {
+    background:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.35), transparent 18%),
+        linear-gradient(
+            90deg,
+            #8b0000 0%,
+            #cc0000 40%,
+            #8b0000 50%,
+            #cc0000 60%,
+            #8b0000 100%
+        );
+    background-size: 250% 100%, 250% 100%;
+    animation: batalla-colores 3s ease-in-out infinite alternate;
+    border-bottom: 4px solid #ff0000;
+    box-shadow: 0 5px 35px rgba(255, 0, 0, 0.6);
+    transform: scale(1.02);
+    transition: all .5s ease;
+}
+
+/* Cuando el mouse está sobre el botón OVEJA (azul) */
+body:has(.obejas:hover) .banner-titulo {
+    background:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.35), transparent 18%),
+        linear-gradient(
+            90deg,
+            #001a8b 0%,
+            #0044cc 40%,
+            #001a8b 50%,
+            #0044cc 60%,
+            #001a8b 100%
+        );
+    background-size: 250% 100%, 250% 100%;
+    animation: batalla-colores 3s ease-in-out infinite alternate;
+    border-bottom: 4px solid #0066ff;
+    box-shadow: 0 5px 35px rgba(0, 100, 255, 0.6);
+    transform: scale(1.02);
+    transition: all .5s ease;
+}
+
+/* El banner vuelve a su estado normal cuando NO hay hover */
+body:not(:has(.cabras:hover)):not(:has(.obejas:hover)) .banner-titulo {
+    background:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.35), transparent 18%),
+        linear-gradient(
+            90deg,
+            #670000 0%,
+            #850000 40%,
+            #48008b 50%,
+            #003687 60%,
+            #003686 100%
+        );
+    background-size: 250% 100%, 250% 100%;
+    animation: batalla-colores 3s ease-in-out infinite alternate;
+    border-bottom: 4px solid #d00000;
+    box-shadow: 0 5px 25px rgba(254, 0, 0, 0.4);
+    transform: scale(1);
+    transition: all .5s ease;
+}
+/*==================================================================
+  10. REACCIÓN DE CABRAS / OVEJAS SEGÚN EL BOTÓN TOCADO
+==================================================================*/
+body:has(.cabras:hover) .cabra {
+    filter: none;
+    transform: scale(1.08);
+}
+
+body:has(.obejas:hover) .obeja {
+    filter: none;
+    transform: scale(1.08);
+}
+
+body:has(.cabras:hover) .obejas {
+    opacity: .25;
+    filter: grayscale(100%);
+}
+
+body:has(.obejas:hover) .cabras {
+    opacity: .25;
+    filter: grayscale(100%);
+}
+
+/*==================================================================
+  11. KEYFRAMES (sin cambios)
+==================================================================*/
+@keyframes temblor {
+    0%   { transform: translate(0px, 0px) rotate(0deg); }
+    20%  { transform: translate(-2px, 2px) rotate(-0.3deg); }
+    40%  { transform: translate(2px, -2px) rotate(.3deg); }
+    60%  { transform: translate(-2px, -1px) rotate(-0.2deg); }
+    80%  { transform: translate(2px, 2px) rotate(.2deg); }
+    100% { transform: translate(0px, 0px) rotate(0deg); }
+}
+
+@keyframes temblor-fondo {
+    0%   { transform: translate(0, 0) scale(1.05); }
+    25%  { transform: translate(-6px, 3px) scale(1.05); }
+    50%  { transform: translate(5px, -4px) scale(1.05); }
+    75%  { transform: translate(-4px, -2px) scale(1.05); }
+    100% { transform: translate(4px, 2px) scale(1.05); }
+}
+
+@keyframes golpe {
+    0%   { transform: scale(1); }
+    20%  { transform: scale(1.1); }
+    100% { transform: scale(1.5); }
+}
+
+@keyframes brillo {
+    100% { left: 180%; }
+}
+
+@keyframes batalla-colores {
+    0%   { background-position: 0% 30%; }
+    50%  { background-position: 50% 40%; }
+    100% { background-position: 100% 50%; }
+}
+
+@keyframes flotar {
+    0%   { transform: translateY(0px) rotateX(0deg) rotateY(-4deg); }
+    25%  { transform: translateY(-8px) rotateX(2deg) rotateY(2deg); }
+    50%  { transform: translateY(-15px) rotateX(0deg) rotateY(5deg); }
+    75%  { transform: translateY(-8px) rotateX(-2deg) rotateY(-2deg); }
+    100% { transform: translateY(0px) rotateX(0deg) rotateY(-4deg); }
+}
+
+@keyframes aura {
+    0%, 100% { transform: scale(1); opacity: .35; }
+    50%      { transform: scale(1.15); opacity: .8; }
+}
+
+
+
+
+
+
+
+/*==================================================================
+  LÁSERES ALEATORIOS Y POTENTES
+==================================================================*/
+
+.banner-titulo {
+    position: relative;
+    overflow: hidden;
+    padding: 30px 20px;
+    text-align: center;
+    transition: all .3s ease;
+    cursor: pointer;
+    min-height: 150px;
+    background: linear-gradient(90deg, #ff0000, #8a2be2, #0066ff);
+    background-size: 300% 100%;
+    animation: batalla-colores 2s ease-in-out infinite alternate;
+}
+
+/* ===== BASE DE LÁSERES ===== */
+.laser {
+    position: absolute;
+    height: 4px;
+    filter: blur(1px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+    border-radius: 50%;
+    transition: all 0.05s ease;
+}
+
+/* ===== LÁSERES ROJOS (IZQUIERDA) ===== */
+.laser-rojo-1 {
+    top: 5%;
+    left: -200%;
+    width: 400px;
+    background: linear-gradient(90deg, transparent, #ff0000, #ff3333, #ff6666, #ff0000, transparent);
+    box-shadow: 
+        0 0 50px rgba(255, 0, 0, 1),
+        0 0 100px rgba(255, 0, 0, 0.8),
+        0 0 200px rgba(255, 0, 0, 0.5),
+        0 0 400px rgba(255, 0, 0, 0.3);
+    transform: rotate(-10deg);
+}
+
+.laser-rojo-2 {
+    top: 25%;
+    left: -200%;
+    width: 350px;
+    background: linear-gradient(90deg, transparent, #ff0000, #ff4444, #ff0000, transparent);
+    box-shadow: 
+        0 0 60px rgba(255, 0, 0, 1),
+        0 0 120px rgba(255, 0, 0, 0.8),
+        0 0 250px rgba(255, 0, 0, 0.5);
+    transform: rotate(-30deg);
+}
+
+.laser-rojo-3 {
+    top: 45%;
+    left: -200%;
+    width: 450px;
+    background: linear-gradient(90deg, transparent, #ff0000, #ff5555, #ff2222, #ff0000, transparent);
+    box-shadow: 
+        0 0 70px rgba(255, 0, 0, 1),
+        0 0 150px rgba(255, 0, 0, 0.9),
+        0 0 300px rgba(255, 0, 0, 0.5);
+    transform: rotate(-20deg);
+}
+
+.laser-rojo-4 {
+    top: 65%;
+    left: -200%;
+    width: 380px;
+    background: linear-gradient(90deg, transparent, #ff0000, #ff6666, #ff3333, #ff0000, transparent);
+    box-shadow: 
+        0 0 80px rgba(255, 0, 0, 1),
+        0 0 160px rgba(255, 0, 0, 0.8),
+        0 0 320px rgba(255, 0, 0, 0.5);
+    transform: rotate(-40deg);
+}
+
+.laser-rojo-5 {
+    top: 85%;
+    left: -200%;
+    width: 320px;
+    background: linear-gradient(90deg, transparent, #ff0000, #ff4444, #ff0000, transparent);
+    box-shadow: 
+        0 0 90px rgba(255, 0, 0, 1),
+        0 0 180px rgba(255, 0, 0, 0.9),
+        0 0 350px rgba(255, 0, 0, 0.5);
+    transform: rotate(-15deg);
+}
+
+/* ===== LÁSERES AZULES (DERECHA) ===== */
+.laser-azul-1 {
+    top: 10%;
+    right: -200%;
+    width: 400px;
+    background: linear-gradient(90deg, transparent, #0066ff, #3399ff, #66b3ff, #0066ff, transparent);
+    box-shadow: 
+        0 0 50px rgba(0, 100, 255, 1),
+        0 0 100px rgba(0, 100, 255, 0.8),
+        0 0 200px rgba(0, 100, 255, 0.5),
+        0 0 400px rgba(0, 100, 255, 0.3);
+    transform: rotate(10deg);
+}
+
+.laser-azul-2 {
+    top: 30%;
+    right: -200%;
+    width: 350px;
+    background: linear-gradient(90deg, transparent, #0066ff, #4488ff, #0066ff, transparent);
+    box-shadow: 
+        0 0 60px rgba(0, 100, 255, 1),
+        0 0 120px rgba(0, 100, 255, 0.8),
+        0 0 250px rgba(0, 100, 255, 0.5);
+    transform: rotate(30deg);
+}
+
+.laser-azul-3 {
+    top: 50%;
+    right: -200%;
+    width: 450px;
+    background: linear-gradient(90deg, transparent, #0066ff, #5599ff, #2266ff, #0066ff, transparent);
+    box-shadow: 
+        0 0 70px rgba(0, 100, 255, 1),
+        0 0 150px rgba(0, 100, 255, 0.9),
+        0 0 300px rgba(0, 100, 255, 0.5);
+    transform: rotate(20deg);
+}
+
+.laser-azul-4 {
+    top: 70%;
+    right: -200%;
+    width: 380px;
+    background: linear-gradient(90deg, transparent, #0066ff, #66aaff, #3388ff, #0066ff, transparent);
+    box-shadow: 
+        0 0 80px rgba(0, 100, 255, 1),
+        0 0 160px rgba(0, 100, 255, 0.8),
+        0 0 320px rgba(0, 100, 255, 0.5);
+    transform: rotate(40deg);
+}
+
+.laser-azul-5 {
+    top: 90%;
+    right: -200%;
+    width: 320px;
+    background: linear-gradient(90deg, transparent, #0066ff, #4488ff, #0066ff, transparent);
+    box-shadow: 
+        0 0 90px rgba(0, 100, 255, 1),
+        0 0 180px rgba(0, 100, 255, 0.9),
+        0 0 350px rgba(0, 100, 255, 0.5);
+    transform: rotate(15deg);
+}
+
+/* ===== ACTIVACIÓN AL HOVER - MÁS ALEATORIO ===== */
+.banner-titulo:hover .laser {
+    opacity: 1;
+}
+
+/* Animaciones con diferentes tiempos y retrasos para más caos */
+.banner-titulo:hover .laser-rojo-1 {
+    left: -20%;
+    animation: laser-caos 0.4s ease-in-out infinite;
+}
+
+.banner-titulo:hover .laser-rojo-2 {
+    left: -20%;
+    animation: laser-caos 0.5s ease-in-out infinite 0.07s;
+}
+
+.banner-titulo:hover .laser-rojo-3 {
+    left: -20%;
+    animation: laser-caos 0.35s ease-in-out infinite 0.15s;
+}
+
+.banner-titulo:hover .laser-rojo-4 {
+    left: -20%;
+    animation: laser-caos 0.6s ease-in-out infinite 0.03s;
+}
+
+.banner-titulo:hover .laser-rojo-5 {
+    left: -20%;
+    animation: laser-caos 0.45s ease-in-out infinite 0.2s;
+}
+
+.banner-titulo:hover .laser-azul-1 {
+    right: -20%;
+    animation: laser-caos 0.5s ease-in-out infinite 0.1s;
+}
+
+.banner-titulo:hover .laser-azul-2 {
+    right: -20%;
+    animation: laser-caos 0.35s ease-in-out infinite 0.05s;
+}
+
+.banner-titulo:hover .laser-azul-3 {
+    right: -20%;
+    animation: laser-caos 0.45s ease-in-out infinite 0.18s;
+}
+
+.banner-titulo:hover .laser-azul-4 {
+    right: -20%;
+    animation: laser-caos 0.55s ease-in-out infinite 0.12s;
+}
+
+.banner-titulo:hover .laser-azul-5 {
+    right: -20%;
+    animation: laser-caos 0.4s ease-in-out infinite 0.08s;
+}
+
+/* ===== ANIMACIÓN DE CAOS TOTAL ===== */
+@keyframes laser-caos {
+    0% {
+        transform: scaleX(0.3) rotate(var(--rotacion));
+        opacity: 0.2;
+        height: 2px;
+        filter: blur(3px);
+    }
+    15% {
+        transform: scaleX(3.5) rotate(calc(var(--rotacion) + 15deg));
+        opacity: 1;
+        height: 14px;
+        filter: blur(0px) brightness(2.5);
+        box-shadow: 0 0 100px rgba(255,255,255,0.8);
+    }
+    30% {
+        transform: scaleX(1.2) rotate(calc(var(--rotacion) - 10deg));
+        opacity: 0.8;
+        height: 5px;
+        filter: blur(2px);
+    }
+    45% {
+        transform: scaleX(4.5) rotate(calc(var(--rotacion) + 25deg));
+        opacity: 1;
+        height: 18px;
+        filter: blur(0px) brightness(3);
+        box-shadow: 0 0 150px rgba(255,255,255,1);
+    }
+    60% {
+        transform: scaleX(0.8) rotate(calc(var(--rotacion) - 20deg));
+        opacity: 0.6;
+        height: 3px;
+        filter: blur(4px);
+    }
+    75% {
+        transform: scaleX(5) rotate(calc(var(--rotacion) + 35deg));
+        opacity: 1;
+        height: 20px;
+        filter: blur(0px) brightness(3.5);
+        box-shadow: 0 0 200px rgba(255,255,255,1);
+    }
+    90% {
+        transform: scaleX(0.5) rotate(calc(var(--rotacion) - 15deg));
+        opacity: 0.4;
+        height: 2px;
+        filter: blur(5px);
+    }
+    100% {
+        transform: scaleX(0.3) rotate(var(--rotacion));
+        opacity: 0.2;
+        height: 2px;
+        filter: blur(3px);
+    }
+}
+
+/* ===== CHISPAS Y DESTELLOS ===== */
+.sparkle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 
+        0 0 20px rgba(255, 255, 255, 0.9),
+        0 0 40px rgba(255, 255, 255, 0.6),
+        0 0 80px rgba(255, 255, 255, 0.3);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 11;
+}
+
+.sparkle-1 { top: 20%; left: 30%; }
+.sparkle-2 { top: 50%; left: 50%; }
+.sparkle-3 { top: 30%; right: 25%; }
+.sparkle-4 { bottom: 30%; left: 40%; }
+.sparkle-5 { top: 60%; right: 35%; }
+
+.banner-titulo:hover .sparkle {
+    animation: chispa-aleatoria 0.3s ease-out infinite;
+}
+
+.banner-titulo:hover .sparkle-1 { animation-delay: 0.05s; }
+.banner-titulo:hover .sparkle-2 { animation-delay: 0.15s; }
+.banner-titulo:hover .sparkle-3 { animation-delay: 0.08s; }
+.banner-titulo:hover .sparkle-4 { animation-delay: 0.2s; }
+.banner-titulo:hover .sparkle-5 { animation-delay: 0.12s; }
+
+@keyframes chispa-aleatoria {
+    0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+    }
+    25% {
+        transform: translate(calc(var(--x, 30px)), calc(var(--y, -40px))) scale(2.5);
+        opacity: 0.8;
+    }
+    50% {
+        transform: translate(calc(var(--x, -50px)), calc(var(--y, 30px))) scale(0.5);
+        opacity: 0.4;
+    }
+    75% {
+        transform: translate(calc(var(--x, 60px)), calc(var(--y, -20px))) scale(3);
+        opacity: 0.9;
+    }
+    100% {
+        transform: translate(calc(var(--x, -30px)), calc(var(--y, 50px))) scale(0);
+        opacity: 0;
+    }
+}
+
+/* Variables aleatorias para cada chispa */
+.sparkle-1 { --x: 40px; --y: -50px; }
+.sparkle-2 { --x: -60px; --y: 40px; }
+.sparkle-3 { --x: 50px; --y: 30px; }
+.sparkle-4 { --x: -40px; --y: -60px; }
+.sparkle-5 { --x: 70px; --y: -30px; }
+
+/* ===== VARIABLES DE ROTACIÓN PARA CADA LÁSER ===== */
+.laser-rojo-1 { --rotacion: -10deg; }
+.laser-rojo-2 { --rotacion: -30deg; }
+.laser-rojo-3 { --rotacion: -20deg; }
+.laser-rojo-4 { --rotacion: -40deg; }
+.laser-rojo-5 { --rotacion: -15deg; }
+.laser-azul-1 { --rotacion: 10deg; }
+.laser-azul-2 { --rotacion: 30deg; }
+.laser-azul-3 { --rotacion: 20deg; }
+.laser-azul-4 { --rotacion: 40deg; }
+.laser-azul-5 { --rotacion: 15deg; }
+
+/* ===== EFECTO DE PARPADEO ADICIONAL ===== */
+.banner-titulo:hover {
+    animation: parpadeo-banner 0.1s ease-in-out infinite;
+}
+
+@keyframes parpadeo-banner {
+    0%, 100% {
+        filter: brightness(1) saturate(1);
+    }
+    25% {
+        filter: brightness(1.5) saturate(2) hue-rotate(-10deg);
+    }
+    50% {
+        filter: brightness(0.8) saturate(1.5) hue-rotate(10deg);
+    }
+    75% {
+        filter: brightness(1.8) saturate(2.5) hue-rotate(-5deg);
+    }
+}
+
+/* ===== EFECTO DE EXPLOSIÓN DE COLORES ===== */
+.banner-titulo:hover .laser {
+    animation-duration: 0.15s, 0.3s, 0.45s;
+}
+
+/* Hace que algunos láseres cambien de color */
+.banner-titulo:hover .laser-rojo-3 {
+    background: linear-gradient(90deg, transparent, #ff4500, #ff8c00, #ff4500, transparent);
+}
+
+.banner-titulo:hover .laser-azul-3 {
+    background: linear-gradient(90deg, transparent, #4a00e0, #8e2de2, #4a00e0, transparent);
+}
